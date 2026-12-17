@@ -1,0 +1,8 @@
+{
+  "vts_tracking": true,
+  "web_ui": {
+    "title": "Live2D Preview",
+    "sliders": true,
+    "camera": false
+  }
+}

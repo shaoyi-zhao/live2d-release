@@ -1,0 +1,4 @@
+interface:
+  display_name: "Live2D 制作与版本发布"
+  short_description: "从高清原画拆件到网页测试、表情动作迭代与 VTS 版本交付"
+  default_prompt: "使用 $live2d-release 检查当前角色工程并从最近可用版本继续制作，输出本轮验收记录和 VTS 候选包。"
