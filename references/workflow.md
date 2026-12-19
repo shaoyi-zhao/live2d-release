@@ -191,3 +191,5 @@ python3 "$S/scripts/release.py" "$SRC" "$P/releases" SparkZ v015 --parent 14-lid
 **增加动作**　使用 $live2d-release，从最近的干净导出加载累计增量，新增一次轻点头和一个无语表情。优先复用现有参数，列出每个热键及冲突情况。核对旧表情、动作、映射的差异并发布候选版本。
 
 **验证边界**　SparkZ 14-lids 的现有 Web、原生包和本地增量示例可独立测试。新角色的 API 渠道、拆件质量、PSD2Live 新建模和真机效果须在对应环境实测。模板不包含人物原画、第三方程序或密钥。
+
+表情与动作设计参考见 [Live2D 动作参考图](live2d-motions.md)。
