@@ -12,3 +12,5 @@ description: 从高清角色原画经 Nano Banana 3 API 拆件、PSD2Live 绑定
 3. 制作时按需读取 L 的 references/nb3-parts.md、psd2live-mcp.md、motion-diagnostics.md、polish-playbook.md。先用一个部件确认透明度和位置，再分批。遮挡补绘和可见像素分开检查。看合成图、局部与运动帧，修复造成问题的上游输入。不要跨角色复用固定网格 ID、脸框、眼睑坐标或图层数。
 4. 在新版本中跑 Web Demo 与回归。原生 VTS 增量走 scripts/release.py 和 assets/additions.json 示例；核对新增参数、默认值和实际可用范围。新动作若也要在网页展示，必须单独接入网页并复测。保留 VTS 用户映射和热键备份。
 5. 提交可下载的版本 ZIP、manifest、改动记录、测试结果及回退位置。分别报告 API、建模、Web、包校验和 VTS 真机状态。仅在实际验证后称为通过；遇到阻塞保存已完成阶段和精确恢复命令。
+
+表情与动作设计可对照 [Live2D 动作参考图](references/live2d-motions.md)。
