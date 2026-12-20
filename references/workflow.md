@@ -1,15 +1,16 @@
 # Live2D 制作与版本发布手册
 
-**版本 1.0 · 适用单张高清角色立绘、已有分层工程及 PSD2Live 原生 VTS 导出。**
+**版本 1.1 · 适用单张高清角色立绘、已有分层工程及 PSD2Live 原生 VTS 导出。**
 
 制作路径为原画 → 透明母版 → Nano Banana 3 拆件与补绘 → 图层配准 → PSD2Live → 网页验收 → VTS 候选包 → 实机确认。改版从受影响的最早环节开始。美术和网格通常需要逐角色判断。
 
 | 你要做什么 | 从哪里起步 | 交付结果 |
 |---|---|---|
 | 第一次做角色 | 1–5，再到 7 | 分层、工程、Demo、首版 ZIP |
+| 审片或复现用户截图 | 5，需修改再按 6 回到缺陷源头 | 失败姿势、同机位复测和逐项结论 |
 | 改眼皮、发型、换装或物理 | 6 判断输入，再回 3–5 | 新工程和回归对比 |
 | 用现有参数加表情或动作 | 6–7 | 新的原生 VTS 包 |
-| 接手 SparkZ | 8，再到 6–7 | 保留 14-lids 的新候选版 |
+| 接手 SparkZ | 先读当前交接记录，旧布局见 8 | 保留已验收版本的新候选版 |
 
 ## 1 · 安装与工作目录
 
@@ -104,7 +105,7 @@ lr 依据脸部中线切分，画面左对应角色右。跨中线刘海手动�
 pnpm --dir "$L" l2d nb3-import "$R/approved" --map "$R/map/parts_map.json" -o "$R/layers"
 ~~~
 
-核对 import_report.json、qa/、layout.json 和 parts/。查看合成与原图叠加、眼角和发际线放大图，隐藏前景检查缺口。可见区域优先投回原画像素，补画只留在隐藏区。关键层错位先修蒙版或配准；检查前后层顺序、眼球裁剪、闭嘴与张嘴切换。不要为通过总分而跳过局部检查。
+核对 import_report.json、qa/、layout.json 和 parts/。查看合成与原图叠加、眼角和发际线放大图，隐藏前景检查缺口。可见区域优先投回原画像素，补画只留在隐藏区。关键层错位先修蒙版或配准。检查前后层顺序、眼球裁剪和双唇闭合线。静态闭嘴参考层与运行时双唇分开，复查微张时有无重影和跳变。
 
 ## 4 · 绑定与导出
 
@@ -119,6 +120,8 @@ pnpm --dir "$L" l2d run-p2l --layout "$R/layers/layout.json" --out "$R/rig" --na
 
 ## 5 · 网页 Demo 与回归
 
+按[自主审片与修复循环](visual-review.md)做每轮实测。先固定出错动作和镜头，再改工程。以下命令检查网页能否加载及操作，运行成功后仍需打开截图与录像检查画面。
+
 ~~~sh
 node "$L/scripts/verify_web.mjs" --dir "$R/rig/export_web" --json > "$R/web-result.json"
 python -m http.server 8765 --bind 127.0.0.1 --directory "$R/rig/export_web"
@@ -126,15 +129,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory "$R/rig/export_web"
 
 浏览器打开 http://127.0.0.1:8765/ ，结束按 Ctrl+C。可用已安装 Chrome，给验证命令加 --channel chrome。预览时保留整个 export_web，含运行库、WASM 和模型数据。验证器自动起停自己的服务。查看 ok、errors、实际列出的表情和开关；空列表需逐项确认覆盖范围。手动开启面捕前确认网页已配置对应功能。
 
-| 检查 | 通过条件 |
-|---|---|
-| 正面和九宫格转头 | 发根、耳罩和颈部连续，轮廓无孔洞 |
-| 左右眨眼与说话时闭眼 | 眼白不漏、虹膜不飞出、睫毛闭合 |
-| 闭嘴到全开、微笑叠加 | 无双嘴、残影或突跳 |
-| 物理开关与急停 | 锚点稳定，发梢、吊坠会回弹并停稳 |
-| 表情和动作逐项开关 | 能复位，切换后跟踪仍生效 |
-
-用同一浏览器与视口留存稳定版截图。按上游 references/studio.md 用 pnpm studio qa 对真实 mesh、driver 和基准图做运动回归，单看整图差分容易漏掉眼角。记录失败姿势、参数和局部图。Web 验证与 VTS 真机验收分开记录。
+已有真实渲染脚本时优先复用。标准 PSD2Live 网页导出可用 [replay.mjs](../scripts/replay.mjs) 补拍同机位眼口、斜转和急停序列。按上游 references/studio.md 用 pnpm studio qa 复核 mesh、driver 和基准图。原生增量应加载修改后的候选包另测。每次修改都要更新受影响的证据。
 
 ## 6 · 改版路线
 
@@ -159,13 +154,17 @@ python "$S/scripts/release.py" "$SRC" "$P/releases" "$NAME" v002 --parent v001 -
 
 脚本针对单模型 PSD2Live 导出。它检查引用、文件头、增量参数 ID 与 ZIP 完整性，生成单层角色文件夹、版本化 ZIP、manifest.json 与 SHA-256。它按引用收集资产，外部插件和用户自定义文件另行备份。原生增量写入模型索引和 VTS 热键，触发键留空。新版本号不可重复。无需固定 13 个热键或 34 层。
 
+交付前对照[审片记录](visual-review.md)中的版本和文件摘要。确认新旧对比、原生实测包和最终 ZIP 没有混版。打包脚本只做包校验。若补加表情、动作或替换了模型资产，回到第 5 节复测对应内容。
+
 1. 在 VTS 的模型菜单打开 Live2DModels 目录。先备份当前角色整个文件夹到目录外，包括个人校准、表情和快捷键。解压候选包，放到 Live2DModels/角色名/，该层应直接看到 .model3.json。相同 ModelID 的版本轮换测试，避免同时放入。
 2. 加载模型，校准相机，检查左右眨眼、歪头、口型、麦克风和物理。给新增表情与动作绑定快捷键。对照迁移同名映射及快捷键，保留新版新增引用。失败则移出候选目录，放回整份备份。
 3. 在 STATUS.md 写明当前稳定版、候选版、父版、变更、原画哈希、工具版本、API 用量、配方快照路径、Web 结果、真机结果、未解决项和回滚位置。通过实机后再更新稳定版。跨电脑传输带上原件、配置、完整图层、生成脚本、工程及验收记录。密钥留在本机。
 
 [官方模型导入说明](https://github.com/DenchiSoft/VTubeStudio/wiki/Loading-your-own-Models) · [VTS 入门](https://github.com/DenchiSoft/VTubeStudio/wiki/Getting-Started)
 
-## 8 · SparkZ 接手示例
+## 8 · SparkZ 旧版目录接手示例
+
+先找项目与角色的 HANDOFF.md、STATUS.md、任务锁和最近验收记录。下面的版本号只适用于与示例一致的历史目录，已有新版本时从当前工程继续。
 
 将 SparkZ-2K 与 SparkZ-Live2D 放在同一级，在这个父目录设置 P。以 14-lids 为基准，另存新版本。build.py 实际读取 SparkZ-2K/live/layout.json、live/parts/ 与 rest/layout.json、rest/parts/smile.png。改 PSD 后同步导出这些图层。配方从 build.py 生成，14-lids/recipe.py 是当时快照。眼皮修正看 seat_eyelids，鬓发穿耳机看 checked_recipe，表情看 expressions，挂件看 swings。旧 manifest 含另一台电脑绝对路径，按目录名与哈希定位。
 
@@ -186,7 +185,7 @@ python3 "$S/scripts/release.py" "$SRC" "$P/releases" SparkZ v015 --parent 14-lid
 
 **新角色**　使用 $live2d-release，从 source/master.png 新建 Avatar v001。先离线准备任务，列出需要上传的原图、服务与预计调用次数。按已授权额度拆件，先试脸底，随后配准、建模、跑 Web Demo，给我原生 VTS 包和待实测项。
 
-**角色改版**　使用 $live2d-release，读取 STATUS.md 和最近通过的模型。复现我提供的转头眨眼问题，先记录失败姿势，再修复遮罩和眼睑。父版保留，生成新编号，复查同一组姿势并打包。
+**角色改版**　使用 $live2d-release，读取 STATUS.md 和最近通过的模型。复现我提供的转头眨眼问题。自己看实际渲染的近景、半身和急停录像，找出原因。在新版本里修复、导出、同轨复测，有异常就继续改。完整回归通过后给我对比证据和候选包。
 
 **增加动作**　使用 $live2d-release，从最近的干净导出加载累计增量，新增一次轻点头和一个无语表情。优先复用现有参数，列出每个热键及冲突情况。核对旧表情、动作、映射的差异并发布候选版本。
 
